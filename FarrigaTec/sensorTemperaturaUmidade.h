@@ -24,10 +24,10 @@ void sensorReadTask(void *pvParameters) {
     float hum = dht.readHumidity();
     float temp = dht.readTemperature();
     if (isnan(hum) || isnan(temp)) {
-      Serial.println("Falha na leitura do sensor DHT!");
-      if (++failCount >= 5) {
+      /*Serial.println("Falha na leitura do sensor DHT!");
+      if (++failCount >= 10) {
         Serial.println("Erro persistente na leitura do DHT!");
-      }
+      }*/
     } else {
       failCount = 0;
       if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {

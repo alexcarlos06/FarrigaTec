@@ -1,6 +1,6 @@
 #include <ArduinoWebsockets.h>
 
-const char* ssid = "Biblioteca"; // Nome da rede
+const char* ssid = "Refeitorio"; // Nome da rede
 const char* password = "F@tec1234"; // Senha da rede
 const char* websockets_server_host = "sheltered-atoll-09540-81ec29c30663.herokuapp.com"; // IP do servidor websocket
 const int websockets_server_port = 80; // Porta de conexão do servidor
