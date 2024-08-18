@@ -5,7 +5,7 @@
 #include <ArduinoWebsockets.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include <time.h>  // Biblioteca para funções de tempo
+#include "timeTask.h"  // Biblioteca para funções de tempo
 
 extern const char* websockets_server_host;
 extern const int websockets_server_port;
@@ -24,36 +24,25 @@ extern SemaphoreHandle_t xSemaphore;
 using namespace websockets;
 WebsocketsClient clientWebsocket;
 
-// Configuração do servidor NTP e fuso horário
-const char* ntpServer = "pool.ntp.org";
-const long  gmtOffset_sec = -3 * 3600;        // Defina seu fuso horário aqui
-const int   daylightOffset_sec = 0;  // Ajuste para horário de verão, se aplicável
-
-void setupTime() {
-    // Inicializa a sincronização com o servidor NTP
-    configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
-
-    // Aguarda a sincronização
-    struct tm timeinfo;
-    if (!getLocalTime(&timeinfo)) {
-        Serial.println("Falha ao obter a hora");
-        return;
-    }
-    Serial.println("Hora sincronizada com sucesso");
+String createSensorMessage(const char* sensorType, int position, float measure) {
+    char jsonMessage[200];  // Ajuste o tamanho conforme necessário
+    sprintf(jsonMessage, 
+            "{ \"type\": \"sensor-measure\", \"data\": { \"sensor\": \"%s\", \"position\": %d, \"measure\": %.2f } }",
+            sensorType, position, measure);
+    return String(jsonMessage);
 }
 
-String getFormattedDateTime() {
-    struct tm timeinfo;
-    if (!getLocalTime(&timeinfo)) {
-        Serial.println("Falha ao obter a hora local");
-        return "0000-00-00 00:00:00";  // Retorna um valor padrão se a hora não puder ser obtida
+void sendSensorMessage(const char* sensorType, int position, float measure) {
+    if (connected) {
+        String message = createSensorMessage(sensorType, position, measure);
+        clientWebsocket.send(message);
+        Serial.println("Mensagem enviada:");
+        Serial.println(message);  // Apenas para depuração
+    } else {
+        Serial.println("Não conectado ao WebSocket. Mensagem não enviada.");
     }
-
-    // Formata a data e a hora como "YYYY-MM-DD HH:MM:SS"
-    char buffer[25];
-    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &timeinfo);
-    return String(buffer);
 }
+
 
 void sendStartConnectionMessage() {
     // Obtenha o endereço MAC
@@ -134,19 +123,30 @@ void websocketTask(void* pvParameters) {
     }
 }
 
-void sendTemperatureTask(void* pvParameters) {
+void sendSensorDataTask(void* pvParameters) {
     for (;;) {
         if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
-            Serial.println("Estou enviando dados!");
-            if (connected) {
-                char buffer[50];
-                sprintf(buffer, "Temperatura: %.2f", globalTemperature);
-                clientWebsocket.send(buffer, strlen(buffer));
-            }
+            Serial.println("Enviando dados dos sensores!");
+
+            // Envie os dados do sensor de temperatura
+            sendSensorMessage("temperature", 1, globalTemperature);
+
+            // Envie os dados de outro sensor, por exemplo, umidade
+            sendSensorMessage("humidity", 1, globalHumidity);
+
+            // Envie os dados de outro sensor, por exemplo, umidade
+            sendSensorMessage("soilMoisture", 1, globalSoilMoisture);
+
+            // Envie os dados de outro sensor, por exemplo, umidade
+            sendSensorMessage("rain", 1, globalIsRaining);
+
+            // Adicione mais chamadas de sendSensorMessage() para outros sensores
+
             xSemaphoreGive(xSemaphore);
         }
         vTaskDelay(pdMS_TO_TICKS(10000));  // Envia a cada 10 segundos  
     }
 }
+
 
 #endif  //WEB_SOCKET_H

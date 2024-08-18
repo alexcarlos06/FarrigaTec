@@ -64,6 +64,8 @@ void setup() {
   xTaskCreate(relayControlTask, "Relay Control Task", 2048, NULL, 7, NULL);  
   xTaskCreate(controleLeds, "Controle Leds Task", 2048, NULL, 8, NULL); 
   xTaskCreate(comuncaSerial, "Comunica Serial Task", 2048, NULL, 9, NULL);
+  xTaskCreate(sendSensorDataTask, "Envia medidas", 2048, NULL, 10, NULL);
+  
   
   Serial.println("Tarefas criadas e rodando...");
 }
