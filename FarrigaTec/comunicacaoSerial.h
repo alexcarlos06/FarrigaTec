@@ -1,14 +1,5 @@
-#ifndef COMUNICACAO_SERIAL_H
-#define COMUNICACAO_SERIAL_H
-
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "freertos/semphr.h"
-#include <Arduino.h>
 #include <WiFiManager.h> 
 
-// Declaração do Semáforo e da String externa
-extern SemaphoreHandle_t xSemaphore;
 extern String receivedData;  // Alterado para String
 extern String receivedConfig;
 extern bool useManual;
@@ -156,7 +147,6 @@ void comuncaSerial(void *pvParameters) {
   // Definição da pinagem necessária aqui
 
   for (;;) {
-    if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
       // Processamento dos dados recebidos aqui
       if (Serial2.available()) {
         receivedData = "";                    // Reinicia a string
@@ -173,10 +163,7 @@ void comuncaSerial(void *pvParameters) {
         // Chama a função para processar os dados recebidos
         processReceivedData(receivedData);
       }
-      xSemaphoreGive(xSemaphore);
-    }
     vTaskDelay(pdMS_TO_TICKS(500));
   }
 }
 
-#endif  // COMUNICACAO_SERIAL_H
