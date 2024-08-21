@@ -16,7 +16,7 @@
 
 const char* websockets_server_host = "sheltered-atoll-09540-81ec29c30663.herokuapp.com"; // IP do servidor websocket
 const int websockets_server_port = 80; // Porta de conexão do servidor
-bool connected = false;
+bool websocketConnected = false;
 
 WiFiClientSecure espClient;
 PubSubClient client(espClient);

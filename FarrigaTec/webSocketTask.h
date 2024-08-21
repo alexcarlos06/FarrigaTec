@@ -18,7 +18,7 @@ extern bool useManual;
 extern bool relayState;
 extern bool irrigar;
 extern float humidityThreshold, temperatureThreshold, soilMoistureThreshold;
-extern bool connected;
+extern bool websocketConnected;
 extern SemaphoreHandle_t xSemaphore;
 
 using namespace websockets;
@@ -33,7 +33,7 @@ String createSensorMessage(const char* sensorType, int position, float measure) 
 }
 
 void sendSensorMessage(const char* sensorType, int position, float measure) {
-    if (connected) {
+    if (websocketConnected) {
         String message = createSensorMessage(sensorType, position, measure);
         clientWebsocket.send(message);
         Serial.println("Mensagem enviada:");
@@ -59,7 +59,7 @@ void sendStartConnectionMessage() {
             currentTime.c_str(), macAddress.c_str());
 
     // Envie a mensagem através do WebSocket
-    if (connected) {
+    if (websocketConnected) {
         clientWebsocket.send(jsonMessage);
         Serial.println("Mensagem enviada:");
         Serial.println(jsonMessage);  // Apenas para depuração
@@ -84,10 +84,10 @@ void onMessageCallback(WebsocketsMessage message) {
 
 void connectToWebsocket() {
     // Tentamos conectar com o websockets server
-    while (!connected && !(WiFi.getMode() & WIFI_MODE_AP)) {
+    while (!websocketConnected && !(WiFi.getMode() & WIFI_MODE_AP)) {
         Serial.println("Conectando ao Websocket");
-        connected = clientWebsocket.connect(websockets_server_host, websockets_server_port, "/");
-        if (connected) {
+        websocketConnected = clientWebsocket.connect(websockets_server_host, websockets_server_port, "/");
+        if (websocketConnected) {
             setupTime();  // Sincronize o tempo após a conexão com o WebSocket
             sendStartConnectionMessage();
             // Configura o callback para mensagens recebidas
@@ -100,9 +100,9 @@ void connectToWebsocket() {
 }
 
 void checkWebSocketConnection() {
-    if (!clientWebsocket.available() || !connected) {
+    if (!clientWebsocket.available() || !websocketConnected) {
         Serial.println("Conexão perdida, tentando reconectar...");
-        connected = false;
+        websocketConnected = false;
         connectToWebsocket();
     }
 }
@@ -112,7 +112,7 @@ void websocketTask(void* pvParameters) {
         if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
             checkWebSocketConnection(); // Verifica se a conexão está ativa
 
-            if (connected) {
+            if (websocketConnected) {
                 // Mantém o WebSocket rodando e processa mensagens
                 clientWebsocket.poll();
             }

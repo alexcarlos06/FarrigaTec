@@ -12,9 +12,9 @@
 #define LED_AZUL 26
 
 extern WiFiClientSecure espClient;
-extern PubSubClient client;
 extern bool relayState;  // Variável externa que indica o estado do relé
 extern bool configMode;
+extern bool websocketConnected;
 extern SemaphoreHandle_t xSemaphore;
 
 void controleLeds(void *pvParameters) {
@@ -25,7 +25,6 @@ void controleLeds(void *pvParameters) {
   for (;;) {
     if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
       bool wifiConnected = (WiFi.status() == WL_CONNECTED);
-      bool mqttConnected = client.connected();
       bool isApMode = (WiFi.getMode() & WIFI_MODE_AP) != 0;
       digitalWrite(LED_AZUL, LOW);
       digitalWrite(LED_VERDE, LOW);
@@ -57,7 +56,7 @@ void controleLeds(void *pvParameters) {
           digitalWrite(LED_AZUL, HIGH);
           digitalWrite(LED_VERMELHO, LOW);
           digitalWrite(LED_VERDE, LOW);
-        } else if (!wifiConnected && !mqttConnected) {
+        } else if (!wifiConnected && !websocketConnected) {
           // Intercalar LEDs vermelho e azul se ambos os conectores falharem
           digitalWrite(LED_VERMELHO, HIGH);
           digitalWrite(LED_AZUL, LOW);
@@ -74,7 +73,7 @@ void controleLeds(void *pvParameters) {
           vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED vermelho ligado por 1.5 segundos
           digitalWrite(LED_VERMELHO, LOW);
           vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED vermelho desligado por 1.5 segundos
-        } else if (!mqttConnected) {
+        } else if (!websocketConnected) {
           // Se apenas a conexão MQTT falhar, pisca o LED azul
           digitalWrite(LED_AZUL, HIGH);
           digitalWrite(LED_VERDE, LOW);
