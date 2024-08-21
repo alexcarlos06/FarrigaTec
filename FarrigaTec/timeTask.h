@@ -1,5 +1,3 @@
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include <time.h>  // Biblioteca para funções de tempo
 
 // Configuração do servidor NTP e fuso horário
