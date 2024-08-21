@@ -1,9 +1,3 @@
-#include <Arduino.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "freertos/semphr.h"
-
-extern SemaphoreHandle_t xSemaphore;
 extern bool globalIsRaining;
 
 void rainSensorTask(void *pvParameters) {
@@ -11,10 +5,7 @@ void rainSensorTask(void *pvParameters) {
   pinMode(rainPin, INPUT);
   for (;;) {
     bool isRaining = digitalRead(rainPin);
-    if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
-      globalIsRaining = !isRaining;
-      xSemaphoreGive(xSemaphore);
-    }
+    globalIsRaining = !isRaining;
     vTaskDelay(pdMS_TO_TICKS(2000));
   }
 }
