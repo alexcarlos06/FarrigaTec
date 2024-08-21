@@ -27,6 +27,6 @@ void DisplayTask(void *pvParameters) {
         snprintf(buffer, sizeof(buffer), "US: %.1f%% Ch: %s", globalSoilMoisture, globalIsRaining ? "S" : "N");
         lcd.print(buffer);
     }
-    vTaskDelay(pdMS_TO_TICKS(3000));
+    vTaskDelay(pdMS_TO_TICKS(2000));
   }
 }
