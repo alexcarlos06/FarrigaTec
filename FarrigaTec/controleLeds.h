@@ -1,11 +1,5 @@
-#ifndef CONTROLE_LEDS_H
-#define CONTROLE_LEDS_H
-
 #include <Arduino.h>
 #include <WiFi.h>
-#include <PubSubClient.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 
 #define LED_VERMELHO 27
 #define LED_VERDE 14
@@ -15,7 +9,6 @@ extern WiFiClientSecure espClient;
 extern bool relayState;  // Variável externa que indica o estado do relé
 extern bool configMode;
 extern bool websocketConnected;
-extern SemaphoreHandle_t xSemaphore;
 
 void controleLeds(void *pvParameters) {
   pinMode(LED_VERMELHO, OUTPUT);
@@ -23,7 +16,6 @@ void controleLeds(void *pvParameters) {
   pinMode(LED_AZUL, OUTPUT);
 
   for (;;) {
-    if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
       bool wifiConnected = (WiFi.status() == WL_CONNECTED);
       bool isApMode = (WiFi.getMode() & WIFI_MODE_AP) != 0;
       digitalWrite(LED_AZUL, LOW);
@@ -87,11 +79,8 @@ void controleLeds(void *pvParameters) {
           digitalWrite(LED_AZUL, LOW);
           digitalWrite(LED_VERDE, HIGH);
         }
-      }
-      xSemaphoreGive(xSemaphore);
     }
     vTaskDelay(100 / portTICK_PERIOD_MS);  // Aguardar um curto período antes de verificar novamente
   }
 }
 
-#endif  // CONTROLE_LEDS_H

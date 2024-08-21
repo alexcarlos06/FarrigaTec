@@ -1,6 +1,3 @@
-#ifndef CONECTA_WIFI_H
-#define CONECTA_WIFI_H
-
 #include <WiFiManager.h>  // Inclui a biblioteca WiFiManager
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -33,5 +30,3 @@ void connectToWiFi(void *pvParameters) {
     // Encerrar a tarefa após a execução (opcional, dependendo do seu design)
     vTaskDelete(NULL);
 }
-
-#endif  // CONECTA_WIFI_H

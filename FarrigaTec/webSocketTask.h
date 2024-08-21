@@ -19,6 +19,7 @@ extern bool irrigar;                                                          //
 extern float humidityThreshold, temperatureThreshold, soilMoistureThreshold;  // Limiares dos sensores
 extern bool websocketConnected;                                               // Indica se a conexão WebSocket está ativa
 extern SemaphoreHandle_t xSemaphore;                                          // Semáforo para sincronização de tarefas
+extern String receivedData;                                                   // Grava os dados recebidos pelo websocket
 
 // Variáveis globais para armazenar leituras dos sensores
 extern float globalTemperature;   // Valor global da temperatura
@@ -81,13 +82,8 @@ void onMessageCallback(WebsocketsMessage message) {
   Serial.print("Mensagem recebida: ");
   Serial.println(message.data());  // Exibe a mensagem recebida no console
 
-  // Processa comandos recebidos para controle do relé
-  if (message.data() == "IRRIGA_ON") {
-    relayState = true;  // Liga o relé
-  } else if (message.data() == "IRRIGA_OFF") {
-    relayState = false;  // Desliga o relé
-  }
-  // Adicione mais comandos de controle conforme necessário
+  // Processa comandos recebidos para controle do sistema
+  receivedData = message.data();
 }
 
 // Função para conectar ao servidor WebSocket
@@ -134,8 +130,8 @@ void websocketTask(void* pvParameters) {
 // Tarefa FreeRTOS para enviar dados dos sensores via WebSocket
 void sendSensorDataTask(void* pvParameters) {
   for (;;) {  // Loop infinito para a tarefa
-    if (websocketConnected) {
-      if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {  // Tenta adquirir o semáforo
+    if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {  // Tenta adquirir o semáforo
+      if (websocketConnected) {
         Serial.println("Enviando dados dos sensores!");
 
         // Envia dados do sensor de temperatura se estiver ativado
@@ -157,10 +153,9 @@ void sendSensorDataTask(void* pvParameters) {
         if (useRainSensor) {
           sendSensorMessage("rain", 1, globalIsRaining);
         }
-
-        xSemaphoreGive(xSemaphore);  // Libera o semáforo
       }
-      vTaskDelay(pdMS_TO_TICKS(10000));  // Atraso de 10 segundos entre os envios de dados dos sensores
+      xSemaphoreGive(xSemaphore);  // Libera o semáforo
     }
+    vTaskDelay(pdMS_TO_TICKS(10000));  // Atraso de 10 segundos entre os envios de dados dos sensores
   }
 }
