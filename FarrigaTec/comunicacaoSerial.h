@@ -1,11 +1,4 @@
-#include <WiFiManager.h> 
-
-extern String receivedData;  // Alterado para String
-extern String receivedConfig;
-extern bool useManual;
-extern bool useHumiditySensor, useTemperatureSensor, useSoilMoistureSensor, useRainSensor;
-extern float humidityThreshold, temperatureThreshold, soilMoistureThreshold, tempoIrrigacao;
-extern bool irrigar, configMode;
+#include "globals.h"
 
 bool isFloat(const String &str) {
   char *endptr = 0;

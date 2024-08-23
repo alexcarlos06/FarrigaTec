@@ -1,11 +1,6 @@
-#include <LiquidCrystal_I2C.h>
+#include "globals.h"
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
-extern float globalTemperature;
-extern float globalHumidity;
-extern float globalSoilMoisture;
-extern bool globalIsRaining, configMode;
-extern String receivedConfig;
 
 void DisplayTask(void *pvParameters) {
   char buffer[32];

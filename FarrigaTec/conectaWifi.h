@@ -1,8 +1,4 @@
-#include <WiFiManager.h>  // Inclui a biblioteca WiFiManager
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-
-extern SemaphoreHandle_t xSemaphore;
+#include "globals.h"
 
 void connectToWiFi(void *pvParameters) {
     if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {

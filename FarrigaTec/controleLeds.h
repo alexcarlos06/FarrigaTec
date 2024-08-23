@@ -1,14 +1,8 @@
-#include <Arduino.h>
-#include <WiFi.h>
+#include "globals.h"
 
 #define LED_VERMELHO 27
 #define LED_VERDE 14
 #define LED_AZUL 26
-
-extern WiFiClientSecure espClient;
-extern bool relayState;  // Variável externa que indica o estado do relé
-extern bool configMode;
-extern bool websocketConnected;
 
 void controleLeds(void *pvParameters) {
   pinMode(LED_VERMELHO, OUTPUT);

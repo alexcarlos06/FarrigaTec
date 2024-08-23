@@ -1,9 +1,8 @@
 #include "DHT.h"
+#include "globals.h"
 
 #define DHTPIN 25
 #define DHTTYPE DHT11
-extern float globalTemperature;
-extern float globalHumidity;
 
 DHT dht(DHTPIN, DHTTYPE);
 

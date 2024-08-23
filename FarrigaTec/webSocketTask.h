@@ -1,31 +1,5 @@
-#include <WiFi.h>
-#include <ArduinoWebsockets.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "timeTask.h"  // Biblioteca personalizada para funções relacionadas ao tempo
-
-// Declaração de variáveis e constantes externas
-extern const char* websockets_server_host;  // Endereço do servidor WebSocket
-extern const int websockets_server_port;    // Porta do servidor WebSocket
-
-// Variáveis globais para controle de sensores e estados
-extern bool useHumiditySensor;                                                // Controle do uso do sensor de umidade
-extern bool useTemperatureSensor;                                             // Controle do uso do sensor de temperatura
-extern bool useSoilMoistureSensor;                                            // Controle do uso do sensor de umidade do solo
-extern bool useRainSensor;                                                    // Controle do uso do sensor de chuva
-extern bool useManual;                                                        // Indica se o modo manual está ativado
-extern bool relayState;                                                       // Estado do relé (ligado/desligado)
-extern bool irrigar;                                                          // Indica se a irrigação está ativa
-extern float humidityThreshold, temperatureThreshold, soilMoistureThreshold;  // Limiares dos sensores
-extern bool websocketConnected;                                               // Indica se a conexão WebSocket está ativa
-extern SemaphoreHandle_t xSemaphore;                                          // Semáforo para sincronização de tarefas
-extern String receivedData;                                                   // Grava os dados recebidos pelo websocket
-
-// Variáveis globais para armazenar leituras dos sensores
-extern float globalTemperature;   // Valor global da temperatura
-extern float globalHumidity;      // Valor global da umidade
-extern float globalSoilMoisture;  // Valor global da umidade do solo
-extern bool globalIsRaining;      // Indica se está chovendo
+#include "timeTask.h"
+#include "globals.h"
 
 // Namespace para usar classes e funções da biblioteca WebSocket
 using namespace websockets;
@@ -123,7 +97,7 @@ void websocketTask(void* pvParameters) {
 
       xSemaphoreGive(xSemaphore);  // Libera o semáforo
     }
-    vTaskDelay(pdMS_TO_TICKS(100));  // Atraso para permitir processamento frequente de mensagens
+    vTaskDelay(pdMS_TO_TICKS(10));  // Atraso para permitir processamento frequente de mensagens
   }
 }
 

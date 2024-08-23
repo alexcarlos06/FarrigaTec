@@ -1,4 +1,4 @@
-extern bool globalIsRaining;
+#include "globals.h"
 
 void rainSensorTask(void *pvParameters) {
   const int rainPin = 35;

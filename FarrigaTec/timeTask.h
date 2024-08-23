@@ -1,12 +1,12 @@
-#include <time.h>  // Biblioteca para funções de tempo
-
-// Configuração do servidor NTP e fuso horário
-const char* ntpServer = "pool.ntp.org";
-const long  gmtOffset_sec = -3 * 3600;        // Defina seu fuso horário aqui
-const int   daylightOffset_sec = 0;  // Ajuste para horário de verão, se aplicável
+#include "globals.h"
 
 void setupTime() {
     // Inicializa a sincronização com o servidor NTP
+    // Configuração do servidor NTP e fuso horário
+    // Configuração do servidor NTP e fuso horário
+    const char* ntpServer = "pool.ntp.org";
+    const long  gmtOffset_sec = -3 * 3600;        // Defina seu fuso horário aqui
+    const int   daylightOffset_sec = 0;  // Ajuste para horário de verão, se aplicável
     configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
 
     // Aguarda a sincronização

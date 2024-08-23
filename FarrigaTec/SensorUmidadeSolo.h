@@ -1,4 +1,4 @@
-extern float globalSoilMoisture;
+#include "globals.h"
 
 void soilMoistureTask(void *pvParameters) {
   pinMode(32, INPUT);

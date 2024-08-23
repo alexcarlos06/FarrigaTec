@@ -1,13 +1,5 @@
+#include "globals.h"
 #define RELE 12
-
-extern float globalHumidity, globalTemperature, globalSoilMoisture;
-extern bool globalIsRaining;
-extern bool relayState;
-extern bool useManual;
-extern bool useHumiditySensor, useTemperatureSensor, useSoilMoistureSensor, useRainSensor;
-extern float humidityThreshold, temperatureThreshold, soilMoistureThreshold;
-extern bool irrigar, configMode;
-
 void relayControlTask(void *pvParameters) {
   pinMode(RELE, OUTPUT);
 
