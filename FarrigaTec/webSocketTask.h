@@ -59,6 +59,8 @@ void onMessageCallback(WebsocketsMessage message) {
   receivedData = "";
   receivedData = message.data();
   updateVariableFromJson(receivedData);
+  clientWebsocket.send("Recebi alguma coisa aq ! \n" + receivedData);
+
 }
 
 // Função para conectar ao servidor WebSocket

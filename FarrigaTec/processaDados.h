@@ -53,6 +53,7 @@ void updateVariableFromJson(const String& jsonString) {
   }
 
   // Lê as chaves "target" e "dado" do JSON
+  const char* type = doc["type"];
   const char* target = doc["target"];
   float value = doc["value"];  // Corrigido o tipo de dado para float, que é o esperado
 
