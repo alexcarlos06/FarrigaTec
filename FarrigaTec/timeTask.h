@@ -1,4 +1,5 @@
 #include "globals.h"
+#include "processaDados.h"
 
 void setupTime() {
     // Inicializa a sincronização com o servidor NTP

@@ -6,30 +6,32 @@ const int websockets_server_port = 80;
 bool websocketConnected = false;
 
 
-// Sensor thresholds and control
 float humidityThreshold = 50.0;
 float temperatureThreshold = 25.0;
 float soilMoistureThreshold = 30.0;
 float tempoIrrigacao = 2.0;
+float globalTemperature = 0.0;
+float globalHumidity = 0.0;
+float globalSoilMoisture = 0.0;
 
-// Relay control variables
 bool useHumiditySensor = true;
 bool useTemperatureSensor = true;
 bool useSoilMoistureSensor = true;
 bool useRainSensor = true;
-bool useManual = false;
+bool useManual = true;
 bool irrigar = false;
-
-float globalTemperature = 0.0;
-float globalHumidity = 0.0;
-float globalSoilMoisture = 0.0;
-bool globalIsRaining = true;
-
 bool relayState = false;
+bool configMode = false;
+bool globalIsRaining = true;
+bool resetaEsp = false;
+
 String receivedData = "";
 String receivedConfig = "";
+String controlaLimiar = "sensorChangeThreshold";
+String controlaSensor = "sensorChangeUsage";
+String controlaIrrigacao = "irrigationPower";
 
-bool configMode = false;
 SemaphoreHandle_t xSemaphore = NULL;
+
 const int RXPin = 16;
 const int TXPin = 17;

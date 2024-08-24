@@ -1,4 +1,5 @@
 #include "timeTask.h"
+#include "processaDados.h"
 #include "globals.h"
 
 // Namespace para usar classes e funções da biblioteca WebSocket
@@ -19,8 +20,6 @@ void sendSensorMessage(const char* sensorType, int position, float measure) {
   if (websocketConnected) {                                               // Verifica se o WebSocket está conectado
     String message = createSensorMessage(sensorType, position, measure);  // Cria a mensagem JSON
     clientWebsocket.send(message);                                        // Envia a mensagem via WebSocket
-    Serial.println("Mensagem enviada:");
-    Serial.println(message);  // Exibe a mensagem enviada no console para depuração
   } else {
     Serial.println("Não conectado ao WebSocket. Mensagem não enviada.");  // Mensagem de erro se não estiver conectado
   }
@@ -57,7 +56,9 @@ void onMessageCallback(WebsocketsMessage message) {
   Serial.println(message.data());  // Exibe a mensagem recebida no console
 
   // Processa comandos recebidos para controle do sistema
+  receivedData = "";
   receivedData = message.data();
+  updateVariableFromJson(receivedData);
 }
 
 // Função para conectar ao servidor WebSocket
@@ -106,8 +107,6 @@ void sendSensorDataTask(void* pvParameters) {
   for (;;) {  // Loop infinito para a tarefa
     if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {  // Tenta adquirir o semáforo
       if (websocketConnected) {
-        Serial.println("Enviando dados dos sensores!");
-
         // Envia dados do sensor de temperatura se estiver ativado
         if (useTemperatureSensor) {
           sendSensorMessage("temperature", 1, globalTemperature);

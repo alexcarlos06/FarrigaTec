@@ -29,6 +29,8 @@ extern bool useSoilMoistureSensor;
 extern bool useRainSensor;
 extern bool useManual;
 extern bool irrigar;
+extern bool configMode;
+extern bool resetaEsp;
 
 extern float globalTemperature;
 extern float globalHumidity;
@@ -39,9 +41,14 @@ extern bool relayState;
 extern String receivedData;
 extern String receivedConfig;
 
-extern bool configMode;
+
 extern SemaphoreHandle_t xSemaphore;
 extern const int RXPin;
 extern const int TXPin;
+
+// Tipos de variáveis recebidas
+extern String controlaLimiar;
+extern String controlaSensor;
+extern String controlaIrrigacao;
 
 #endif // GLOBALS_H
