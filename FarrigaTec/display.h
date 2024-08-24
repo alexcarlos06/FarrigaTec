@@ -10,10 +10,10 @@ void DisplayTask(void *pvParameters) {
       lcd.clear();
       lcd.setCursor(0, 0);
       if (configMode) {
-        snprintf(buffer, sizeof(buffer), " -CONFIGURACAO-");
+        snprintf(buffer, sizeof(buffer), displayConfig.c_str());
         lcd.print(buffer);
         lcd.setCursor(0, 1);
-        snprintf(buffer, sizeof(buffer), receivedConfig.c_str() );
+        snprintf(buffer, sizeof(buffer), receivedConfig.c_str());
         lcd.print(buffer);
       } else {
         snprintf(buffer, sizeof(buffer), "%.1fC U Ar %.1f%%", globalTemperature, globalHumidity);
@@ -22,6 +22,6 @@ void DisplayTask(void *pvParameters) {
         snprintf(buffer, sizeof(buffer), "US: %.1f%% Ch: %s", globalSoilMoisture, globalIsRaining ? "S" : "N");
         lcd.print(buffer);
     }
-    vTaskDelay(pdMS_TO_TICKS(2000));
+    vTaskDelay(pdMS_TO_TICKS(1000));
   }
 }

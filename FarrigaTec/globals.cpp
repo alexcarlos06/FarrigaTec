@@ -27,6 +27,7 @@ bool resetaEsp = false;
 
 String receivedData = "";
 String receivedConfig = "";
+String displayConfig = "DADOS AJUSTADOS";
 String controlaLimiar = "sensorChangeThreshold";
 String controlaSensor = "sensorChangeUsage";
 String controlaIrrigacao = "irrigationPower";

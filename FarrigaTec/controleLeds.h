@@ -4,77 +4,55 @@
 #define LED_VERDE 14
 #define LED_AZUL 26
 
+void setLEDs(bool azul, bool verde, bool vermelho) {
+  digitalWrite(LED_AZUL, azul ? HIGH : LOW);
+  digitalWrite(LED_VERDE, verde ? HIGH : LOW);
+  digitalWrite(LED_VERMELHO, vermelho ? HIGH : LOW);
+}
+
+void blinkLED(int ledPin, int delayTime) {
+  digitalWrite(ledPin, HIGH);
+  vTaskDelay(delayTime / portTICK_PERIOD_MS);
+  digitalWrite(ledPin, LOW);
+  vTaskDelay(delayTime / portTICK_PERIOD_MS);
+}
+
 void controleLeds(void *pvParameters) {
   pinMode(LED_VERMELHO, OUTPUT);
   pinMode(LED_VERDE, OUTPUT);
   pinMode(LED_AZUL, OUTPUT);
-
   for (;;) {
-      bool wifiConnected = (WiFi.status() == WL_CONNECTED);
-      bool isApMode = (WiFi.getMode() & WIFI_MODE_AP) != 0;
-      digitalWrite(LED_AZUL, LOW);
-      digitalWrite(LED_VERDE, LOW);
-      digitalWrite(LED_VERMELHO, LOW);
-      if (configMode) {
-        digitalWrite(LED_AZUL, HIGH);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        digitalWrite(LED_AZUL, LOW);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        digitalWrite(LED_VERMELHO, HIGH);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        digitalWrite(LED_VERMELHO, LOW);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        digitalWrite(LED_VERDE, HIGH);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        digitalWrite(LED_VERDE, LOW);
-        vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
+    bool wifiConnected = (WiFi.status() == WL_CONNECTED);
+    bool isApMode = (WiFi.getMode() & WIFI_MODE_AP) != 0;
 
-      } else {
-        if (relayState) {
-          // Se o relé estiver ligado, pisca o LED verde
-          digitalWrite(LED_AZUL, LOW);
-          digitalWrite(LED_VERDE, HIGH);
-          vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde ligado por 0.5 segundos
-          digitalWrite(LED_VERDE, LOW);
-          vTaskDelay(500 / portTICK_PERIOD_MS);  // LED verde desligado por 0.5 segundos
-        } else if (isApMode) {
-          // Se estiver no modo AP, acende o LED azul constantemente
-          digitalWrite(LED_AZUL, HIGH);
-          digitalWrite(LED_VERMELHO, LOW);
-          digitalWrite(LED_VERDE, LOW);
-        } else if (!wifiConnected && !websocketConnected) {
-          // Intercalar LEDs vermelho e azul se ambos os conectores falharem
-          digitalWrite(LED_VERMELHO, HIGH);
-          digitalWrite(LED_AZUL, LOW);
-          digitalWrite(LED_VERDE, LOW);
-          vTaskDelay(750 / portTICK_PERIOD_MS);  // LED vermelho ligado por 0.75 segundos
-          digitalWrite(LED_VERMELHO, LOW);
-          digitalWrite(LED_AZUL, HIGH);
-          vTaskDelay(750 / portTICK_PERIOD_MS);  // LED azul ligado por 0.75 segundos
-        } else if (!wifiConnected) {
-          // Se apenas a conexão WiFi falhar, pisca o LED vermelho
-          digitalWrite(LED_VERMELHO, HIGH);
-          digitalWrite(LED_VERDE, LOW);
-          digitalWrite(LED_AZUL, LOW);
-          vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED vermelho ligado por 1.5 segundos
-          digitalWrite(LED_VERMELHO, LOW);
-          vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED vermelho desligado por 1.5 segundos
-        } else if (!websocketConnected) {
-          // Se apenas a conexão MQTT falhar, pisca o LED azul
-          digitalWrite(LED_AZUL, HIGH);
-          digitalWrite(LED_VERDE, LOW);
-          digitalWrite(LED_VERMELHO, LOW);
-          vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED azul ligado por 1.5 segundos
-          digitalWrite(LED_AZUL, LOW);
-          vTaskDelay(1500 / portTICK_PERIOD_MS);  // LED azul desligado por 1.5 segundos
-        } else {
-          // Se ambos os conectores estiverem OK, acende o LED verde
-          digitalWrite(LED_VERMELHO, LOW);
-          digitalWrite(LED_AZUL, LOW);
-          digitalWrite(LED_VERDE, HIGH);
-        }
+    // Desliga todos os LEDs inicialmente
+    setLEDs(false, false, false);
+
+    if (configMode) {
+      // Pisca cada LED em sequência se estiver no modo de configuração
+      blinkLED(LED_AZUL, 500);
+      blinkLED(LED_VERMELHO, 500);
+      blinkLED(LED_VERDE, 500);
+    } else if (relayState) {
+      // Pisca o LED verde se o relé estiver ligado
+      blinkLED(LED_VERDE, 500);
+    } else if (isApMode) {
+      // Acende o LED azul constantemente se estiver no modo AP
+      setLEDs(true, false, false);
+    } else if (!wifiConnected && !websocketConnected) {
+      // Pisca alternadamente entre vermelho e azul se ambos falharem
+      blinkLED(LED_VERMELHO, 750);
+      blinkLED(LED_AZUL, 750);
+    } else if (!wifiConnected) {
+      // Pisca o LED vermelho se o WiFi falhar
+      blinkLED(LED_VERMELHO, 1500);
+    } else if (!websocketConnected) {
+      // Pisca o LED azul se o WebSocket falhar
+      blinkLED(LED_AZUL, 1500);
+    } else {
+      // Acende o LED verde se tudo estiver OK
+      setLEDs(false, true, false);
     }
     vTaskDelay(100 / portTICK_PERIOD_MS);  // Aguardar um curto período antes de verificar novamente
   }
 }
-

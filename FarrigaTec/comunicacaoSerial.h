@@ -18,7 +18,7 @@ void comunicaSerialTask(void *pvParameters) {
         Serial.println(receivedData);
 
         // Chama a função para processar os dados recebidos
-        updateVariableFromJson(receivedData);
+        updateVariableFromJson(receivedData.c_str());
       }
     vTaskDelay(pdMS_TO_TICKS(500));
   }

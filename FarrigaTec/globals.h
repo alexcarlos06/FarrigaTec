@@ -40,6 +40,7 @@ extern bool globalIsRaining;
 extern bool relayState;
 extern String receivedData;
 extern String receivedConfig;
+extern String displayConfig;
 
 
 extern SemaphoreHandle_t xSemaphore;
