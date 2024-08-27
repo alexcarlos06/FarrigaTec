@@ -57,15 +57,21 @@ void updateVariableFromJson(const String& jsonString) {
   const char* target = doc["target"];
   float value = doc["value"];  // Corrigido o tipo de dado para float, que é o esperado
 
+  typeJson = String(doc["type"]);
+  targetJson = String(doc["target"]); 
+  valueJson = String(doc["value"]);
+
   // Itera pelo array de variáveis e atualiza a correspondente
   for (VariableMapping& var : variables) {
     if (strcmp(target, var.name) == 0) {
       if (var.type == 'f') {
         *((float*)var.variable) = value;
+        sucessJson = (*((float*)var.variable) == value) ? true : false;
         Serial.println(String(var.name) + ": " + String(*((float*)var.variable)));
       } else if (var.type == 'b') {
         *((bool*)var.variable) = (value);
         Serial.println(String(var.name) + ": " + String(*((bool*)var.variable) ? "Sim" : "Não"));
+        sucessJson = (*((bool*)var.variable) == value) ? true : false;
       }
       updateDataDisplay(String(var.nameDisplay));
       if (resetaEsp) {
@@ -77,6 +83,7 @@ void updateVariableFromJson(const String& jsonString) {
   }
   updateDataDisplay("CFG DESCONHECIDA");
   Serial.println("Chave target desconhecida: " + String(target));
+  sucessJson = false;
 }
 
 #endif  // PROCESSADADOS_H

@@ -50,6 +50,25 @@ void sendStartConnectionMessage() {
   }
 }
 
+void sendConfirmationMessage(String origin, String target, String value, bool success) {
+    char jsonMessage[200];  // Buffer para a mensagem JSON
+
+    // Cria a mensagem JSON no formato especificado
+    sprintf(jsonMessage,
+            "{ \"type\": \"confirmation\", \"origin\": \"%s\", \"target\": \"%s\", \"value\": %s, \"success\": \"%s\" }",
+            origin, target, value, success ? "true" : "false");
+
+    // Verifica se o WebSocket está conectado e envia a mensagem
+    if (websocketConnected) {
+        clientWebsocket.send(jsonMessage);
+        Serial.println("Mensagem de confirmação enviada:");
+        Serial.println(jsonMessage);  // Exibe a mensagem enviada no console para depuração
+    } else {
+        Serial.println("Não conectado ao WebSocket. Mensagem de confirmação não enviada.");  // Mensagem de erro se não estiver conectado
+    }
+}
+
+
 // Função de callback para processar mensagens recebidas via WebSocket
 void onMessageCallback(WebsocketsMessage message) {
   Serial.print("Mensagem recebida: ");
@@ -59,7 +78,9 @@ void onMessageCallback(WebsocketsMessage message) {
   receivedData = "";
   receivedData = message.data();
   updateVariableFromJson(receivedData);
-  clientWebsocket.send("Recebi alguma coisa aq ! \n" + receivedData);
+
+  // Envia uma mensagem de confirmação após o processamento
+  sendConfirmationMessage(typeJson.c_str(), targetJson.c_str(), valueJson.c_str(), sucessJson);
 
 }
 

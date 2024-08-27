@@ -31,6 +31,10 @@ String displayConfig = "DADOS AJUSTADOS";
 String controlaLimiar = "sensorChangeThreshold";
 String controlaSensor = "sensorChangeUsage";
 String controlaIrrigacao = "irrigationPower";
+String typeJson = "";
+String targetJson = "";
+String valueJson = "";
+bool sucessJson = true;
 
 SemaphoreHandle_t xSemaphore = NULL;
 

@@ -41,7 +41,10 @@ extern bool relayState;
 extern String receivedData;
 extern String receivedConfig;
 extern String displayConfig;
-
+extern String typeJson;
+extern String targetJson;
+extern String valueJson;
+extern bool sucessJson;
 
 extern SemaphoreHandle_t xSemaphore;
 extern const int RXPin;
